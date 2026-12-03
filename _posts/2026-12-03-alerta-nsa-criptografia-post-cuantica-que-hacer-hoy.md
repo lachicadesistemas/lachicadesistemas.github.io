@@ -62,13 +62,13 @@ En SSH es donde más rápido podés verificar dónde estás parado. En cada serv
 ```bash
 ssh -V
 ssh -Q kex | grep -Ei 'mlkem|sntrup'
-sshd -T | grep -i '^kexalgorithms'
+sudo /usr/sbin/sshd -T | grep -i '^kexalgorithms'
 ```
 
 Y no te olvides de probar **desde tus clientes y bastiones** qué se está negociando de verdad en una sesión real (de nada sirve actualizar el servidor si tu notebook o tu *jump host* tiene un OpenSSH viejo):
 
 ```bash
-ssh -vv usuario@servidor exit 2>&1 | grep -i 'kex: algorithm'
+ssh -v usuario@servidor exit 2>&1 | grep -i 'kex: algorithm'
 ```
 
 **Qué deberías buscar:**
@@ -145,10 +145,31 @@ Tan importante como saber qué tocar es saber qué **no** tocar todavía:
 
 ### ¿Y cómo queda GoldenDog Linux 2 frente a todo esto?
 
-Para quienes me preguntan por **GoldenDog Linux 2** —la distribución que desarrollo, basada en **Debian 13 (*Trixie*)**—: **con lo que sabemos hasta el momento, está bien parada de base y "segura" para este escenario actual**:
+Para quienes me preguntan por **GoldenDog Linux 2** —la distribución que desarrollo, basada en **Debian 13 (*Trixie*)**—: **con lo que sabemos hasta el momento, está bien parada de base y "segura" para este escenario actual**.
 
-- Hereda de *Trixie* **OpenSSH 10.0+**, por lo que el intercambio híbrido post-cuántico **`mlkem768x25519-sha256`** ya viene **habilitado por defecto** apenas instalás o actualizás (siempre que no pises `KexAlgorithms` a mano con una configuración heredada).
-- Incluye **OpenSSL 3.5.x** en repositorios estables, con soporte nativo para **`X25519MLKEM768`** y **`SecP384r1MLKEM1024`** en TLS 1.3 sin depender de compilaciones ni proveedores externos.
+Verificado directamente sobre una instalación de **GoldenDog Linux 2.2.1 GA**:
+
+```text
+$ ssh -V
+OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.9 29 Sep 2026
+
+$ sudo /usr/sbin/sshd -T | grep -i '^kexalgorithms'
+kexalgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521
+
+$ ssh -v usuario@localhost exit 2>&1 | grep 'kex: algorithm'
+debug1: kex: algorithm: mlkem768x25519-sha256
+
+$ openssl version
+OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+
+$ openssl list -tls-groups | grep -i mlkem
+...:MLKEM512:MLKEM768:MLKEM1024:SecP256r1MLKEM768:X25519MLKEM768:SecP384r1MLKEM1024
+```
+
+En resumen, sin tocar nada de base:
+
+- Hereda de *Trixie* **OpenSSH 10.0p2**, con el intercambio híbrido post-cuántico **`mlkem768x25519-sha256`** **habilitado y negociado por defecto** (y `sntrup761x25519-sha512` como respaldo, siempre que no pises `KexAlgorithms` a mano con una configuración heredada).
+- Incluye **OpenSSL 3.5.9** en repositorios estables, con soporte nativo para **`X25519MLKEM768`** y **`SecP384r1MLKEM1024`** en TLS 1.3 sin depender de compilaciones ni proveedores externos.
 
 Como en cualquier otra distro moderna, la recomendación sigue siendo mantener los paquetes al día y aplicar las mismas buenas prácticas a nivel configuración (habilitar los grupos híbridos en Nginx/proxies si exponés servicios y sumar `PresharedKey` o Rosenpass si corrés túneles WireGuard). Cuando Debian incorpore futuras actualizaciones de OpenSSH/OpenSSL (por ejemplo para firmas híbridas `ssh-mldsa44-ed25519`), van a bajar de forma transparente como siempre.
 
