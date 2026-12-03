@@ -12,6 +12,8 @@ lang: es
 
 ![Ilustración: No, RSA-2048 no está roto](/assets/img/rsa-2048-no-esta-roto.png)
 
+> **Actualización (3 de diciembre de 2026):** tres días después de publicar este artículo, la NSA emitió un aviso urgente (`PP-26-4956`) respaldado por ocho gigantes tecnológicos pidiendo acelerar la migración a criptografía post-cuántica tras revelaciones privadas de laboratorios de IA. Aunque sigue sin haber evidencia de un quiebre inmediato ni pruebas contra RSA-2048, el escenario cambió lo suficiente como para matizar el punto 2 (sobre curvas de 256 bits como Ed25519) y detallar medidas concretas. Podés leer la continuación en **[Alerta urgente de la NSA sobre cifrado: qué cambió en tres días y qué podemos hacer hoy en nuestros servidores]({% post_url 2026-12-03-alerta-nsa-criptografia-post-cuantica-que-hacer-hoy %})**.
+
 Lo digo en el título y lo repito en la primera línea para ahorrarnos el susto: **no, la inteligencia artificial no rompió el cifrado RSA-2048**. Tu home banking, tus conexiones HTTPS, tus claves SSH de 2048 o 4096 bits y los certificados de tus servidores no acaban de quedar expuestos de un día para el otro.
 
 Sin embargo, si estos días abriste X, Reddit o algún grupo de sistemas, seguro te cruzaste con titulares apocalípticos asegurando que un laboratorio de IA habría descubierto cómo factorizar números gigantes en tiempo polinómico y que "se terminó internet tal como la conocemos".
