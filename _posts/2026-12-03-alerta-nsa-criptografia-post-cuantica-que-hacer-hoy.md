@@ -6,13 +6,13 @@ share-img: /assets/img/alerta-nsa-pqc.png
 date: 2026-12-03 10:30:00 -0300
 author: Alexia
 categories: [seguridad, sysadmin, noticias]
-tags: [criptografia, post-cuantica, nsa, ssh, tls, openssl, wireguard, ia, seguridad, sysadmin]
+tags: [criptografia, post-cuantica, nsa, ssh, tls, openssl, wireguard, debian, goldendog, ia, seguridad, sysadmin]
 lang: es
 ---
 
 ![Ilustración: Alerta NSA y criptografía post-cuántica — qué hacer hoy](/assets/img/alerta-nsa-pqc.png)
 
-Hace apenas tres días publicamos [*"No, RSA-2048 no está roto"*]({% post_url 2026-11-30-no-rsa-2048-no-esta-roto %}) para bajar la espuma frente a los rumores de fines de noviembre: un comentario sacado de contexto de Scott Aaronson, un tuit sin pruebas de Elon Musk y el malentendido con el lanzamiento del CIRG. En ese momento, con la información pública sobre la mesa, todo lo verificable apuntaba a optimizaciones contra **RSA-1024**, un récord con GPUs sobre **RSA-896** y *preprints* teóricos todavía lejos de la práctica.
+Hace apenas tres días publiqué [*"No, RSA-2048 no está roto"*]({% post_url 2026-11-30-no-rsa-2048-no-esta-roto %}) para bajar la espuma frente a los rumores de fines de noviembre: un comentario sacado de contexto de Scott Aaronson, un tuit sin pruebas de Elon Musk y el malentendido con el lanzamiento del CIRG. En ese momento, con la información pública sobre la mesa, todo lo verificable apuntaba a optimizaciones contra **RSA-1024**, un récord con GPUs sobre **RSA-896** y *preprints* teóricos todavía lejos de la práctica.
 
 Bueno: **en 72 horas el tablero cambió bastante**.
 
@@ -36,7 +36,7 @@ Sin detalles técnicos públicos, la comunidad criptográfica tuvo que leer entr
 - **Filippo Valsorda** (referente en criptografía y mantenedor de las bibliotecas criptográficas de Go) publicó [*"What to Make of the NSA Advisory"*](https://words.filippo.io/nsa-advisory/), donde observa un detalle llamativo: al listar qué algoritmos marcar en la auditoría como no conformes, el aviso de la NSA deja afuera a todas las curvas elípticas que no sean **P-384 o P-521**, y también marca **EdDSA**. Como las revelaciones vienen de laboratorios de IA y no de computadoras cuánticas, su lectura es que podría haber un avance **clásico** relevante sobre **curvas elípticas de 256 bits** (**P-256, X25519 y Ed25519**), mientras que parámetros más grandes como RSA ≥ 3072 o P-384 siguen tolerados temporalmente como puente (*stopgaps* de CNSA 1.0).
 - **Matthew Prince**, en cambio, recomendó no confiarse y asumir exposición general tanto en RSA como en curvas elípticas.
 
-¿Qué implica esto respecto de [nuestro post anterior]({% post_url 2026-11-30-no-rsa-2048-no-esta-roto %})? Dos cosas claras:
+¿Qué implica esto respecto de [mi post anterior]({% post_url 2026-11-30-no-rsa-2048-no-esta-roto %})? Dos cosas claras:
 
 - **RSA-2048 sigue sin tener un quiebre público demostrado** (y la propia NSA mantiene RSA-3072+ como puente temporal).
 - **Pero el consejo de "usá Ed25519 y quedate tranquilo" ya no alcanza por sí solo.** Si justo las curvas de 256 bits están bajo escrutinio, depender únicamente de criptografía clásica de 256 bits —en especial para tráfico que alguien puede grabar hoy y descifrar después (*Harvest Now, Decrypt Later*)— dejó de ser una apuesta cómoda.
@@ -73,7 +73,7 @@ ssh -vv usuario@servidor exit 2>&1 | grep -i 'kex: algorithm'
 
 **Qué deberías buscar:**
 
-- **Ideal:** **`mlkem768x25519-sha256`**, disponible desde **OpenSSH 9.9** y **habilitado por defecto desde OpenSSH 10.0** (ya viene de fábrica en **Debian 13 Trixie** y **RHEL 10.1+**).
+- **Ideal:** **`mlkem768x25519-sha256`**, disponible desde **OpenSSH 9.9** y **habilitado por defecto desde OpenSSH 10.0** (ya viene de fábrica en **Debian 13 *Trixie* / GoldenDog Linux 2** y **RHEL 10.1+**).
 - **Aceptable en parques un poco más viejos:** **`sntrup761x25519-sha512`** (OpenSSH 9.0+, presente por ejemplo en Debian 12 y Ubuntu 24.04). También es un híbrido post-cuántico (Streamlined NTRU Prime + X25519).
 - **La trampa más común en producción:** guías viejas de *hardening* o roles de Ansible/Puppet que fijaron a mano una línea `KexAlgorithms` en `/etc/ssh/sshd_config` hace cuatro años y **terminan excluyendo los algoritmos híbridos** que tu paquete de OpenSSH ya soporta. Si tenés `KexAlgorithms` hardcodeado, revisalo: o bien dejás el valor por defecto en OpenSSH 9.9+/10+, o sumás `mlkem768x25519-sha256` (y `sntrup761x25519-sha512` si convivís con clientes más antiguos) al principio de la lista.
 
@@ -96,7 +96,7 @@ openssl version
 openssl list -tls-groups | grep -i mlkem
 ```
 
-El soporte nativo de `X25519MLKEM768` y `SecP384r1MLKEM1024` llegó en **OpenSSL 3.5+** (incluido de base en **Debian 13** y **RHEL 10.1+**, donde además `X25519MLKEM768` viene habilitado por defecto en la política criptográfica `DEFAULT`).
+El soporte nativo de `X25519MLKEM768` y `SecP384r1MLKEM1024` llegó en **OpenSSL 3.5+** (incluido de base en **Debian 13 *Trixie* / GoldenDog Linux 2** y **RHEL 10.1+**, donde además `X25519MLKEM768` viene habilitado por defecto en la política criptográfica `DEFAULT`).
 
 En **Nginx** sobre un sistema con OpenSSL 3.5+, podés priorizar los grupos híbridos manteniendo *fallbacks* clásicos para no romper clientes legados:
 
@@ -142,6 +142,15 @@ Tan importante como saber qué tocar es saber qué **no** tocar todavía:
 
 - **No salgas a rotar masivamente todas tus claves SSH ni tus certificados TLS públicos.** Mientras no haya detalles técnicos publicados ni soporte estándar de certificados ML-DSA en la PKI pública de navegadores, rotar a las apuradas solo te genera trabajo doble y riesgo de cortes.
 - **No apagues TLS 1.2 ni los *fallbacks* clásicos a ciegas.** Primero habilitá los híbridos como preferencia, medí en logs quién sigue cayendo en protocolos viejos y recién después endurecé.
+
+### ¿Y cómo queda GoldenDog Linux 2 frente a todo esto?
+
+Para quienes me preguntan por **GoldenDog Linux 2** —la distribución que desarrollo, basada en **Debian 13 (*Trixie*)**—: **con lo que sabemos hasta el momento, está bien parada de base y "segura" para este escenario actual**:
+
+- Hereda de *Trixie* **OpenSSH 10.0+**, por lo que el intercambio híbrido post-cuántico **`mlkem768x25519-sha256`** ya viene **habilitado por defecto** apenas instalás o actualizás (siempre que no pises `KexAlgorithms` a mano con una configuración heredada).
+- Incluye **OpenSSL 3.5.x** en repositorios estables, con soporte nativo para **`X25519MLKEM768`** y **`SecP384r1MLKEM1024`** en TLS 1.3 sin depender de compilaciones ni proveedores externos.
+
+Como en cualquier otra distro moderna, la recomendación sigue siendo mantener los paquetes al día y aplicar las mismas buenas prácticas a nivel configuración (habilitar los grupos híbridos en Nginx/proxies si exponés servicios y sumar `PresharedKey` o Rosenpass si corrés túneles WireGuard). Cuando Debian incorpore futuras actualizaciones de OpenSSH/OpenSSL (por ejemplo para firmas híbridas `ssh-mldsa44-ed25519`), van a bajar de forma transparente como siempre.
 
 ## En resumen
 
