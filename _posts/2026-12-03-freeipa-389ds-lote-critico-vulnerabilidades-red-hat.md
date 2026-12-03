@@ -3,7 +3,7 @@ layout: post
 title: "FreeIPA y 389 Directory Server: el lote crítico de vulnerabilidades que publicó Red Hat y cómo mitigarlas"
 subtitle: "Dos fallas CVSS 9.8 (Pass-the-Hash con hashes en cero y fuga de secretos LDAP vía VLV) más una escalada de host a Domain Admin por espacios en blanco en Kerberos"
 share-img: /assets/img/freeipa-389ds-cves-2026.png
-date: 2026-12-03 11:10:00 -0300
+date: 2026-12-03 11:05:00 -0300
 author: Alexia
 categories: [seguridad, sysadmin, noticias]
 tags: [freeipa, redhat, rhel, 389ds, ldap, kerberos, cve, seguridad, sysadmin, parches]
